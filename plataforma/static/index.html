@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Montador de Consultas</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-marca"><span class="logo">SQL</span><span class="sep">·</span><span>catálogo</span></div>
+  <div class="topo-titulo">Montador de Consultas</div>
+  <label class="topo-banco">Banco
+    <select id="banco" aria-label="Banco de dados"></select>
+  </label>
+  <div class="topo-info"><span id="info-catalogo">carregando catálogo…</span> · <span id="usuario"></span></div>
+  <button class="btn-fantasma" id="btn-explorar" type="button" title="Navegar pelas tabelas e colunas do banco">Explorar tabelas</button>
+  <button class="btn-fantasma" id="btn-atualizar" type="button" title="Repassa as tabelas do banco e identifica novidades">Atualizar catálogo</button>
+  <button class="btn-fantasma" id="btn-biblioteca" type="button">Biblioteca</button>
+</header>
+
+<nav class="etapas" aria-label="Etapas">
+  <ol>
+    <li data-etapa="1" class="ativa"><span>1</span>Descreva</li>
+    <li data-etapa="2"><span>2</span>Monte a tabela</li>
+    <li data-etapa="3"><span>3</span>Confira as fontes</li>
+    <li data-etapa="4"><span>4</span>Prévia</li>
+    <li data-etapa="5"><span>5</span>Consulta pronta</li>
+  </ol>
+</nav>
+
+<main>
+  <section class="cartao oculto" id="sec-atualizacao" aria-live="polite"></section>
+
+  <!-- explorador de tabelas e colunas -->
+  <section class="cartao oculto" id="sec-explorar">
+    <div class="exp-topo">
+      <h2>Explorar tabelas e colunas <small class="ajuda" id="banco-desc"></small></h2>
+      <button class="btn-fantasma escuro" id="btn-fechar-explorar" type="button">Fechar</button>
+    </div>
+    <p class="ajuda">Procure pelo que você precisa, com suas palavras: <b>data</b>, <b>cliente</b>, <b>valor</b>. </p>
+    <div class="exp-busca">
+      <input id="exp-termo" type="text" placeholder="o que você procura?">
+      <select id="exp-ordem" aria-label="Ordenar">
+        <option value="relevancia">mais relevantes</option>
+        <option value="tamanho">maior peso (MB)</option>
+        <option value="linhas">mais linhas</option>
+        <option value="nome">nome</option>
+      </select>
+      <button class="btn-sec" id="btn-inventario" type="button" title="Todas as tabelas dos bancos configurados, com linhas e tamanho">Baixar pesos de todas as tabelas (.csv)</button>
+    </div>
+    <div class="exp-grade">
+      <div><div class="ajuda" id="exp-total"></div><div class="exp-lista" id="exp-lista"></div></div>
+      <div class="exp-detalhe" id="exp-detalhe"><p class="ajuda">Escolha uma tabela à esquerda para ver as colunas.</p></div>
+    </div>
+  </section>
+  <!-- 1 + 2: pedido e planilha -->
+  <section class="cartao" id="sec-pedido">
+    <div class="duas-colunas">
+      <div>
+        <h2>1. O que você precisa?</h2>
+        <label for="descricao" class="rotulo">Descreva o que precisa <span class="ajuda">ou cole exemplos (linhas copiadas do Excel funcionam)</span></label>
+        <textarea id="descricao" rows="4" placeholder="Ex.: cliente, pedido e produto do pedido PED-001234&#10;ou cole linhas do Excel com valores reais"></textarea>
+        <div class="linha-acoes">
+          <button class="btn-cta" id="btn-entender" type="button">Entender pedido</button>
+          <span class="ajuda">Monta a tabela abaixo sozinho: reconhece termos, valores e onde as linhas coladas estão no banco.</span>
+        </div>
+        <div id="resultado-entender" class="resultado-entender oculto"></div>
+
+        <h2 class="mt">2. Monte a tabela que você quer receber</h2>
+        <p class="ajuda">Digite um cabeçalho por coluna: ao digitar, abre uma lista com as <b>colunas reais</b> do banco para escolher. Na linha de baixo, se souber, coloque um <b>exemplo real</b>: é com ele que a prévia é conferida.</p>
+        <div class="grade-wrap">
+          <table class="grade" id="grade">
+            <thead><tr id="grade-cab"></tr></thead>
+            <tbody><tr id="grade-ex"></tr></tbody>
+          </table>
+        </div>
+        <div class="linha-acoes">
+          <button class="btn-sec" id="btn-add-col" type="button">+ coluna</button>
+          <button class="btn-sec" id="btn-explorar-2" type="button">Escolher colunas nas tabelas</button>
+          <span class="ajuda">não sabe o nome da coluna? explore as tabelas e marque o que precisa</span>
+        </div>
+        <div class="sugestoes">
+          <span class="sug-titulo">Termos de negócio</span>
+          <div class="chips" id="chips"></div>
+          <span class="sug-titulo">Colunas mais utilizadas neste banco</span>
+          <div class="chips" id="chips-reais"></div>
+        </div>
+        <div class="linha-acoes direita">
+          <span class="ajuda nota-busca">Busca no conhecimento salvo (catálogo). O banco só é lido para conferir o exemplo e gerar a prévia.</span>
+          <button class="btn-cta" id="btn-buscar" type="button">Buscar no catálogo</button>
+        </div>
+      </div>
+      <aside class="regras">
+        <h3>Como pedir bem</h3>
+        <ol>
+          <li><b>Tem um exemplo pronto?</b> Cole as linhas do Excel no campo de cima e clique em "Entender pedido": a plataforma descobre a tabela e as colunas.</li>
+          <li><b>Uma informação por coluna.</b> "CLIENTE" e "PEDIDO" em colunas separadas, não "CLIENTE/PEDIDO".</li>
+          <li><b>Use o nome do negócio.</b> cliente, pedido, produto, data, status. O montador traduz para o nome físico.</li>
+          <li><b>Dê um exemplo real</b> em pelo menos uma coluna, de preferência o código principal (ex.: o pedido). Sem exemplo, não dá para conferir.</li>
+          <li><b>Se algo não for encontrado</b>, use a busca da etapa 3 ou descreva melhor (ex.: "código" é do cliente, do pedido ou do produto?).</li>
+          <li><b>Não use dados pessoais</b> como exemplo. Para pessoas, use o ID interno (matrícula).</li>
+        </ol>
+        <p class="nota">Tudo roda nesta máquina. O banco é só lido (SELECT), com o seu login Windows.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3: fontes -->
+  <section class="cartao oculto" id="sec-fontes">
+    <h2>3. Onde cada informação está</h2>
+    <p class="ajuda">Confira a coluna escolhida para cada cabeçalho. Se não for a certa, troque pela lista ou pela busca.</p>
+    <div id="mapa" class="mapa"></div>
+    <div id="tabelas-plano" class="tabelas-plano"></div>
+    <ul id="avisos" class="avisos"></ul>
+    <div class="linha-acoes direita">
+      <button class="btn-cta" id="btn-previa" type="button">Gerar prévia</button>
+    </div>
+  </section>
+
+  <!-- 4: prévia -->
+  <section class="cartao oculto" id="sec-previa">
+    <h2>4. Prévia (10 linhas)</h2>
+    <div id="conferencia" class="conferencia"></div>
+    <div class="grade-wrap"><table class="previa" id="tabela-previa"></table></div>
+    <ul id="avisos-previa" class="avisos"></ul>
+    <div class="linha-acoes direita">
+      <button class="btn-sec" id="btn-ajustar" type="button">Ajustar colunas</button>
+      <button class="btn-cta" id="btn-validar" type="button">Está correto, gerar consulta</button>
+    </div>
+  </section>
+
+  <!-- 5: consulta -->
+  <section class="cartao oculto" id="sec-consulta">
+    <h2>5. Consulta pronta para o SSMS</h2>
+    <label class="check"><input type="checkbox" id="manter-filtro" checked> manter o filtro do exemplo na consulta final <span class="ajuda">(desmarque para puxar tudo: pode levar minutos e trazer centenas de milhares de linhas)</span></label>
+    <pre class="sql" id="sql-final"></pre>
+    <div class="linha-acoes">
+      <button class="btn-cta" id="btn-copiar" type="button">Copiar SQL</button>
+      <button class="btn-sec" id="btn-baixar-sql" type="button">Baixar .sql</button>
+      <button class="btn-sec" id="btn-baixar-csv" type="button">Baixar prévia (.csv)</button>
+      <button class="btn-sec" id="btn-claude" type="button">Copiar pedido para o Claude Code</button>
+    </div>
+    <div class="salvar">
+      <label for="nome-relatorio" class="rotulo">Salvar na biblioteca</label>
+      <div class="linha-acoes">
+        <input id="nome-relatorio" type="text" placeholder="Ex.: pedidos e produtos por cliente">
+        <button class="btn-sec" id="btn-salvar" type="button">Salvar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="gaveta oculto" id="gaveta" aria-label="Biblioteca">
+  <div class="gaveta-topo"><h2>Biblioteca</h2><button class="btn-fantasma escuro" id="btn-fechar-gaveta" type="button">Fechar</button></div>
+  <div id="lista-biblioteca"></div>
+</aside>
+
+<div class="toast oculto" id="toast" role="status"></div>
+</body>
+</html>

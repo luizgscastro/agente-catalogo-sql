@@ -1,0 +1,45 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Dados locais / catálogo gerado
+data/catalogo/log/
+data/catalogo_*/log/
+data/amostras/
+evals/gerados/
+*.parquet
+*.db
+*.sqlite
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Execução local
+.claude/settings.local.json
+
+# Arquivos gerados (planilhas, relatórios)
+saida/
+
+# Catálogo e biblioteca gerados a partir do SEU banco: nunca vão para o git
+data/
+data/catalogo*/_acesso_local.json
+config/bancos.json
+config/dominio.json

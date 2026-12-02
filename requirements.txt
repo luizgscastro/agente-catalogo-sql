@@ -1,0 +1,4 @@
+# Dependências (Python 3.10+). Instale num ambiente virtual: pip install -r requirements.txt
+pyodbc>=5.1,<6
+python-dotenv>=1.0,<2
+pytest>=8,<10

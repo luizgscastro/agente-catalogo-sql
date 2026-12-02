@@ -1,0 +1,20 @@
+{
+  "_leia": "Copie para config/bancos.json. Sem esse arquivo, o catálogo usa só o SQL_DATABASE do .env.",
+  "padrao": "Vendas",
+  "bancos": {
+    "Vendas": {
+      "rotulo": "Vendas",
+      "descricao": "Banco principal dos relatórios.",
+      "dicionario": {"sql": "SELECT TABELA, COLUNA, DESCRICAO FROM dbo.DICIONARIO_DADOS"}
+    },
+    "ERP": {
+      "rotulo": "ERP (origem)",
+      "descricao": "Banco de origem. Use quando a informação não estiver no principal.",
+      "modulos": {
+        "F": ["Financeiro", "contas a pagar e receber"],
+        "C": ["Compras", "pedidos de compra, cotações"]
+      },
+      "relevancia": {"F": 5, "C": 5}
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "_leia": "Exemplo genérico (vendas). Copie para config/dominio.json e troque pelos conceitos do seu banco. Tudo é opcional.",
+  "conceitos": {
+    "cliente": {
+      "descricao": "Cliente que compra.",
+      "sinonimos": ["CLIENTE", "CODCLIENTE", "ID_CLIENTE", "CUSTOMERID"],
+      "padroes": ["CLIENTE"],
+      "formato": "CLI-NNNNN",
+      "exemplo_real": null
+    },
+    "pedido": {
+      "descricao": "Pedido de venda.",
+      "sinonimos": ["PEDIDO", "NUMPEDIDO", "ID_PEDIDO", "ORDERID"],
+      "padroes": ["PEDIDO"],
+      "formato": "PED-NNNNNN",
+      "exemplo_real": null
+    },
+    "produto": {
+      "descricao": "Produto ou item vendido.",
+      "sinonimos": ["PRODUTO", "CODPRODUTO", "ID_PRODUTO", "SKU", "PRODUCTID"],
+      "padroes": ["PRODUTO|SKU"],
+      "formato": null,
+      "exemplo_real": null
+    },
+    "nota_fiscal": {
+      "descricao": "Nota fiscal emitida para o pedido.",
+      "sinonimos": ["NF", "NUMNF", "NOTAFISCAL", "NUMERONF"],
+      "padroes": ["(^|_)NF(_|$)|NOTA"],
+      "formato": null,
+      "exemplo_real": null
+    },
+    "status": {
+      "descricao": "Situação do registro.",
+      "sinonimos": ["STATUS", "SITUACAO"],
+      "padroes": [],
+      "formato": null,
+      "exemplo_real": null
+    },
+    "periodo": {
+      "descricao": "Data ou período de referência.",
+      "sinonimos": ["DATA", "DATAEMISSAO", "ANO", "MES", "PERIODO"],
+      "padroes": [],
+      "formato": null,
+      "exemplo_real": null
+    }
+  },
+  "termos": {
+    "cliente": ["CLIENTE", "COD CLIENTE", "CODIGO DO CLIENTE"],
+    "pedido": ["PEDIDO", "NUMERO DO PEDIDO", "PEDIDO DE VENDA"],
+    "produto": ["PRODUTO", "ITEM", "SKU", "CODIGO DO PRODUTO"],
+    "nota_fiscal": ["NF", "NOTA FISCAL"],
+    "status": ["STATUS", "SITUACAO"],
+    "periodo": ["DATA", "PERIODO", "MES", "ANO"]
+  },
+  "preferidas": {
+    "produto": ["PRODUTO", "DESCRICAO_PRODUTO"]
+  },
+  "chaves_juncao": ["pedido", "cliente", "produto"],
+  "prioridade_filtro": ["pedido", "cliente", "produto"],
+  "padroes_valor": [
+    {"nome": "pedido", "regex": "^PED-\\d{4,8}$", "conceitos": ["pedido"], "regex_coluna": "PEDIDO|ORDER"},
+    {"nome": "cliente", "regex": "^CLI-\\d{3,6}$", "conceitos": ["cliente"], "regex_coluna": "CLIENTE|CUSTOMER"}
+  ],
+  "sufixo_historico": "_(19|20)\\d{2}$"
+}
