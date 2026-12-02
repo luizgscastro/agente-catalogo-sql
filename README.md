@@ -155,3 +155,7 @@ data/          catálogo e biblioteca gerados no seu ambiente (ignorado pelo git
   `config/*.json`.
 - A plataforma não tem login: ela escuta só em `127.0.0.1` e foi feita para uso individual
   na própria máquina. Não a exponha na rede sem colocar autenticação na frente.
+
+## Licença
+
+[MIT](LICENSE).
